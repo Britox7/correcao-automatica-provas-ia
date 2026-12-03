@@ -1,4 +1,4 @@
-# Sistema Automático de Avaliação (Google Forms + Sheets + +  Apps Script + Gemini AI)
+# Sistema Automático de Avaliação (Google Forms + Sheets + Apps Script + Gemini AI)
 
 Automação em **Google Apps Script** que integra **Google Forms**, **Google Sheets**, **Gemini AI** e **Google Drive** para corrigir provas objetivas e discursivas automaticamente, calcular notas finais e gerar relatórios em PDF separados por turma.
 
