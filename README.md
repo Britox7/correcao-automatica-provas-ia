@@ -4,11 +4,27 @@ Automação em **Google Apps Script** que integra **Google Forms**, **Google She
 
 ---
 
+## Estrutura do Projeto (Arquitetura Modular)
+
+O código está dividido em **5 arquivos `.gs`** por responsabilidade, facilitando a manutenção e o versionamento:
+
+| Arquivo | Responsabilidade |
+| :--- | :--- |
+| `config.gs` | Constantes globais (`GEMINI_MODEL`, `TAMANHO_LOTE_IA`), menu da planilha (`onOpen`) e criação/leitura das abas `CONFIG` e `GABARITO`. |
+| `planilhaForms.gs` | Validação dos itens do Google Forms, mapeamento de colunas, associação por carimbo de data/hora, deduplicação e gravação na planilha. |
+| `correcaoIA.gs` | Correção determinística das questões objetivas e envio das respostas discursivas em lotes de até 10 alunos para a API do Gemini. |
+| `geradorPDF.gs` | Agrupamento de alunos por turma, bloqueio preventivo em caso de pendências, montagem do layout HTML/CSS e exportação dos PDFs no Google Drive. |
+| `main.gs` | Orquestração principal (`prepararAutomacao`, `gerarPDFsAgora`, `executarGeracao_`), resumo de execução e funções utilitárias. |
+
+> **Nota:** No Google Apps Script, todos os arquivos `.gs` de um mesmo projeto compartilham o escopo global.
+
+---
+
 ## Funcionalidades
 
 - **Configuração automática:** Cria e valida as abas `CONFIG`, `GABARITO` e as colunas de saída na planilha de respostas.
 - **Correção objetiva:** Suporta questões de múltipla escolha (`MULTIPLA`), verdadeiro/falso (`CERTOERRADO`) e grade de múltipla escolha (`GRADE`).
-- **Correção discursiva com IA (Gemini):** Avalia respostas abertas atribuindo `0`, `0.5` ou `1.0` ponto por questão. 
+- **Correção discursiva com IA (Gemini):** Avalia respostas abertas em lotes atribuindo `0`, `0.5` ou `1.0` ponto por questão.
 - **Reaproveitamento de correções:** Ignora alunos já marcados com `STATUS_CORRECAO = OK`, evitando consumo duplicado de cota da API em reexecuções.
 - **Tratamento de duplicidades:** Mantém apenas o envio mais recente caso o mesmo aluno responda mais de uma vez.
 - **Geração de PDFs por turma:** Cria pastas organizadas no Google Drive por prova e por turma, gerando uma lista ordenada com as notas finais (limitadas a 10,00 pontos).
@@ -24,10 +40,11 @@ Automação em **Google Apps Script** que integra **Google Forms**, **Google She
 
 ## Instalação e Configuração
 
-### 1. Adicionar o script na planilha
+### 1. Adicionar os módulos no Google Apps Script
 1. Abra a planilha vinculada ao seu Google Forms.
 2. Acesse **Extensões > Apps Script**.
-3. Cole o conteúdo do arquivo `.gs` no editor e salve (`Ctrl + S`).
+3. No painel **Arquivos** à esquerda, clique em **`+` > Script** e crie os arquivos `config`, `planilhaForms`, `correcaoIA` e `geradorPDF`, colando o código correspondente em cada um.
+4. Renomeie o arquivo padrão `Código.gs` para `main` (ou substitua seu conteúdo pelo código de `main.gs`) e salve o projeto (`Ctrl + S`).
 
 ### 2. Configurar a chave de API (`GEMINI_API_KEY`)
 Para manter suas credenciais seguras, a chave não fica escrita no código:
@@ -40,7 +57,7 @@ Para manter suas credenciais seguras, a chave não fica escrita no código:
 
 ### 3. Preparar as abas da planilha
 1. Recarregue a planilha no navegador (`F5`).
-2. No menu superior, clique em **Avaliação > 1) Preparar automação**.
+2. No menu superior, clique em **Avaliação > 1) Preparar automação** (autorize as permissões na primeira execução).
 3. Serão criadas automaticamente as abas `CONFIG` e `GABARITO`, além das colunas de controle na aba de respostas.
 
 ---
@@ -75,7 +92,7 @@ Cadastre cada questão avaliada exatamente com o mesmo título que aparece no Go
 
 ## Como Usar
 
-1. Feche o recebimento de respostas no Google Forms (ou defina `FORCAR_GERACAO` como `SIM`).
+1. Feche o recebimento de respostas no Google Forms (ou defina `FORCAR_GERACAO` como `SIM` na aba `CONFIG`).
 2. Na planilha, clique em **Avaliação > 2) Gerar PDFs agora**.
 3. Aguarde a conclusão. Ao final, um resumo exibirá o total de respostas processadas, eventuais pendências e o link da pasta no Google Drive com os PDFs por turma.
 
